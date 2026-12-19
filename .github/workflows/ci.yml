@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HOMEBREW_NO_AUTO_UPDATE: 1
+  HOMEBREW_NO_INSTALL_CLEANUP: 1
+  HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - name: Boundaries and OpenCV geometry allowlist
+        run: python3 tools/check_boundaries.py
+      - name: clang-format
+        run: tools/format.sh --check
+      - name: Python tools
+        run: |
+          uv run --project tools --locked --only-group lint ruff check tools
+          uv run --project tools --locked --only-group lint ruff format --check tools
+
+  core:
+    name: core (no OpenCV, ASan + UBSan)
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install ninja eigen ceres-solver googletest nlohmann-json
+      - name: OpenCV must be absent
+        run: "! brew list --versions opencv"
+      - run: cmake --preset ci
+      - run: cmake --build --preset ci
+      - run: ctest --preset ci
+
+  # Off until the OpenCV build is green locally. To turn it on:
+  #   gh variable set MM_CI_OPENCV --body true
+  opencv:
+    name: full (OpenCV, ASan + UBSan)
+    if: vars.MM_CI_OPENCV == 'true'
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install ninja eigen ceres-solver googletest nlohmann-json opencv
+      - run: cmake --preset ci-opencv
+      - run: cmake --build --preset ci-opencv
+      - run: ctest --preset ci-opencv

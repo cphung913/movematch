@@ -1,0 +1,78 @@
+{
+  "version": 8,
+  "cmakeMinimumRequired": { "major": 3, "minor": 28, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": { "CMAKE_PREFIX_PATH": "/opt/homebrew" }
+    },
+    {
+      "name": "dev",
+      "displayName": "Debug, ASan + UBSan, NaN-initialized Eigen matrices",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -DEIGEN_INITIALIZE_MATRICES_BY_NAN"
+      }
+    },
+    {
+      "name": "rel",
+      "displayName": "Optimized, asserts on",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O2 -g"
+      }
+    },
+    {
+      "name": "timing",
+      "displayName": "rel with NDEBUG, for the timing table only",
+      "inherits": "rel",
+      "cacheVariables": { "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O2 -g -DNDEBUG" }
+    },
+    {
+      "name": "ci",
+      "displayName": "dev + warnings as errors, no OpenCV",
+      "inherits": "dev",
+      "cacheVariables": {
+        "CMAKE_COMPILE_WARNING_AS_ERROR": "ON",
+        "MM_WITH_OPENCV": "OFF",
+        "MM_BUILD_ORACLE_TESTS": "OFF"
+      }
+    },
+    {
+      "name": "ci-opencv",
+      "displayName": "dev + warnings as errors, with OpenCV",
+      "inherits": "dev",
+      "cacheVariables": { "CMAKE_COMPILE_WARNING_AS_ERROR": "ON" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "dev", "configurePreset": "dev" },
+    { "name": "rel", "configurePreset": "rel" },
+    { "name": "timing", "configurePreset": "timing" },
+    { "name": "ci", "configurePreset": "ci" },
+    { "name": "ci-opencv", "configurePreset": "ci-opencv" }
+  ],
+  "testPresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "output": { "outputOnFailure": true },
+      "execution": { "noTestsAction": "error" }
+    },
+    {
+      "name": "sanitized",
+      "hidden": true,
+      "inherits": "base",
+      "environment": { "UBSAN_OPTIONS": "print_stacktrace=1" }
+    },
+    { "name": "dev", "inherits": "sanitized", "configurePreset": "dev" },
+    { "name": "rel", "inherits": "base", "configurePreset": "rel" },
+    { "name": "ci", "inherits": "sanitized", "configurePreset": "ci" },
+    { "name": "ci-opencv", "inherits": "sanitized", "configurePreset": "ci-opencv" }
+  ]
+}

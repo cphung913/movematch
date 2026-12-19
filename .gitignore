@@ -1,0 +1,27 @@
+# builds
+build/
+cmake-build-*/
+compile_commands.json
+CMakeUserPresets.json
+.cache/
+
+# editors and OS
+.idea/
+.vscode/
+.DS_Store
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ruff_cache/
+
+# footage, datasets and per-clip working files
+/data/
+/work/
+*.mov
+*.MOV
+*.braw
+*.blend
+*.blend1
+*.rrd

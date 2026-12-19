@@ -1,0 +1,9 @@
+Checks: >
+  -*,
+  bugprone-*,
+  performance-*,
+  modernize-*,
+  -bugprone-easily-swappable-parameters,
+  -modernize-use-trailing-return-type
+HeaderFilterRegex: '/movematch/(include|src|apps|tests)/'
+WarningsAsErrors: ''

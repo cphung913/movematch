@@ -1,0 +1,16 @@
+# OpenCV geometry calls that non-test C++ may make: <file name> <cv:: function>
+# tools/check_boundaries.py fails on any other one, and on entries nothing uses
+# when run with --strict. Delete each stand-in when it is replaced.
+
+# Permanent: minimal solvers
+cv_adapter.cpp solveP3P
+cv_adapter.cpp decomposeHomographyMat
+
+# M1 stand-ins, out by the end of M2
+cv_adapter.cpp findEssentialMat
+cv_adapter.cpp recoverPose
+cv_adapter.cpp triangulatePoints
+cv_adapter.cpp solvePnPRansac
+
+# Temporary refit, out by the end of M3
+cv_adapter.cpp solvePnPRefineLM

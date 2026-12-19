@@ -1,0 +1,23 @@
+[project]
+name = "movematch-tools"
+version = "0"
+requires-python = "==3.13.*"
+dependencies = [
+  "evo==1.38.3",
+  "matplotlib",
+  "numpy",
+  "opencv-python-headless==5.1.0.95",
+  "rerun-sdk==0.46.1",
+]
+
+[dependency-groups]
+lint = ["clang-format==23.1.8", "clang-tidy==23.1.7", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
